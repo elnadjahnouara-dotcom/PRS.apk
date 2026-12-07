@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f4c81">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>تسيير الموارد البشرية - مديرية الجلفة</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-light: #1e6bb8;
+    --accent: #0d9488;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --success: #16a34a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 76px;
+    font-size: 15px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  header small { display: block; font-size: 11px; opacity: 0.85; }
+  .container { padding: 12px; max-width: 680px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.15s ease; }
+  @keyframes fadeIn { from { opacity: 0.6; } to { opacity: 1; } }
+
+  .search-box {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 15px;
+    background: var(--card);
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px;
+    border-right: 4px solid var(--primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .stat-card.green { border-right-color: var(--success); }
+  .stat-card.amber { border-right-color: var(--warning); }
+  .stat-card.teal { border-right-color: var(--accent); }
+  .stat-val { font-size: 22px; font-weight: 800; color: var(--primary); }
+  .stat-card.green .stat-val { color: var(--success); }
+  .stat-card.amber .stat-val { color: var(--warning); }
+  .stat-card.teal .stat-val { color: var(--accent); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    border: 1px solid var(--border);
+  }
+  .card-title { font-weight: 700; font-size: 15px; margin: 0 0 8px 0; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+
+  .emp-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .emp-item:active { transform: scale(0.99); }
+  .emp-name { font-weight: 700; font-size: 15px; }
+  .emp-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .badge.active { background: #dcfce7; color: #15803d; }
+  .badge.leave { background: #fef3c7; color: #b45309; }
+  .badge.danger { background: #fee2e2; color: #b91c1c; }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+  .chip {
+    white-space: nowrap;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .form-group { margin-bottom: 10px; }
+  label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+    font-family: inherit;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--primary);
+    color: #fff;
+    margin-top: 6px;
+  }
+  .btn.secondary { background: #e2e8f0; color: var(--text); }
+  .btn.teal { background: var(--accent); }
+  .btn.danger { background: var(--danger); }
+  .btn.sm { padding: 7px 10px; font-size: 12px; width: auto; margin-top: 0; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; }
+  .emp-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primary-light);
+    background: #e2e8f0;
+    flex-shrink: 0;
+  }
+  .emp-avatar-placeholder {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #e0f2fe;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .profile-photo-box {
+    width: 86px;
+    height: 102px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid var(--border);
+    background: #f8fafc;
+  }
+  .profile-photo-empty {
+    width: 86px;
+    height: 102px;
+    border-radius: 10px;
+    border: 2px dashed var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    text-align: center;
+    padding: 4px;
+  }
+  .form-photo-preview {
+    width: 78px;
+    height: 90px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+  }
+  .info-cell { background: #f8fafc; padding: 8px 10px; border-radius: 8px; }
+  .info-cell span { display: block; font-size: 11px; color: var(--muted); }
+  .info-cell strong { font-size: 13px; color: var(--text); }
+
+  .tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--border); margin: 12px 0; padding-bottom: 6px; }
+  .tab-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 0 8px 0;
+    z-index: 100;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .nav-item {
+    border: none;
+    background: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 2px 8px;
+    font-family: inherit;
+  }
+  .nav-item.active { color: var(--primary); font-weight: 700; }
+  .nav-icon { font-size: 19px; margin-bottom: 2px; }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 200;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .modal.open { display: block; }
+  .modal-content {
+    background: var(--card);
+    border-radius: 14px;
+    max-width: 600px;
+    margin: 10px auto;
+    padding: 16px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid var(--border); padding: 7px; text-align: right; }
+  th { background: #f8fafc; color: var(--primary); }
+
+  @media print {
+    header, nav.bottom-nav, .no-print { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .modal { position: static; background: #fff; padding: 0; }
+    .modal-content { box-shadow: none; margin: 0; max-width: 100%; }
+  }
+</style>
+
+<script>
+(function() {
+  try {
+    const manifestData = {"name": "تسيير الموارد البشرية - مديرية الجلفة", "short_name": "HR الجلفة", "start_url": ".", "display": "standalone", "background_color": "#f1f5f9", "theme_color": "#0f4c81", "dir": "rtl", "lang": "ar", "icons": [{"src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f4c81'/%3E%3Ctext x='96' y='118' font-size='82' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3EHR%3C/text%3E%3C/svg%3E", "sizes": "192x192", "type": "image/svg+xml"}]};
+    const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+    const manifestURL = URL.createObjectURL(blob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = manifestURL;
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+</script>
+
+</head>
+<body>
+
+<header class="no-print">
+  <div>
+    <h1>تسيير الموارد البشرية</h1>
+    <small>مديرية مسح الأراضي والحفظ العقاري بالجلفة</small>
+  </div>
+  <button class="btn sm teal" onclick="openAddEmployee()">+ موظف</button>
+</header>
+
+<div class="container no-print">
+
+  <!-- PAGE 1: DASHBOARD -->
+  <div id="page-home" class="page active">
+    <input type="text" id="globalSearch" class="search-box" placeholder="🔍 بحث سريع بالاسم، اللقب، الرقم المهني أو رقم بطاقة التعريف..." oninput="handleGlobalSearch(this.value)">
+    <div id="globalSearchResults"></div>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="card">
+      <div class="card-title"><span>⏳ متابعة استشرافية للتقاعد (58 سنة فأكثر)</span></div>
+      <div id="retirementAlerts" style="font-size:13px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⚡ إجراءات سريعة</span></div>
+      <div class="row-2">
+        <button class="btn sm" onclick="switchTab('add', 'leave')">+ تسجيل عطلة</button>
+        <button class="btn sm teal" onclick="switchTab('add', 'absence')">+ تسجيل غياب</button>
+        <button class="btn sm secondary" onclick="switchTab('add', 'career')">+ ترقية / مسار</button>
+        <button class="btn sm secondary" onclick="switchTab('add', 'training')">+ دورة تكوينية</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: EMPLOYEES -->
+  <div id="page-employees" class="page">
+    <input type="text" id="empFilterSearch" class="search-box" placeholder="تصفية بالاسم، الرقم المهني أو رقم التعريف..." oninput="renderEmployees()">
+    <div class="chips" id="deptChips"></div>
+    <div id="employeesList"></div>
+  </div>
+
+  <!-- PAGE 3: QUICK ADD FORMS -->
+  <div id="page-add" class="page">
+    <div class="chips">
+      <div class="chip active" id="formChip-leave" onclick="selectAddForm('leave')">تسجيل عطلة</div>
+      <div class="chip" id="formChip-absence" onclick="selectAddForm('absence')">تسجيل غياب</div>
+      <div class="chip" id="formChip-career" onclick="selectAddForm('career')">مسار / ترقية</div>
+      <div class="chip" id="formChip-assignment" onclick="selectAddForm('assignment')">تكليف</div>
+      <div class="chip" id="formChip-training" onclick="selectAddForm('training')">تكوين</div>
+      <div class="chip" id="formChip-sanction" onclick="selectAddForm('sanction')">عقوبة (سري)</div>
+    </div>
+
+    <div class="card" id="dynamicFormContainer"></div>
+  </div>
+
+  <!-- PAGE 4: POSITIONS, RETIREMENT & SETTINGS -->
+  <div id="page-more" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>📊 مرجع المناصب الشاغرة</span>
+        <button class="btn sm" onclick="addPositionPrompt()">+ منصب</button>
+      </div>
+      <div style="overflow-x:auto;" id="positionsTable"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>👴 جدول التقاعد التقديري</span></div>
+      <div style="overflow-x:auto;" id="retirementTable"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>💾 تصدير وحفظ البيانات</span></div>
+      <button class="btn teal" onclick="exportCSV()">📥 تصدير قاعدة الموظفين إلى Excel (CSV)</button>
+      <button class="btn secondary" onclick="backupJSON()">📤 تحميل نسخة احتياطية كاملة (JSON)</button>
+      <div style="margin-top:8px;">
+        <label>استعادة نسخة احتياطية (JSON):</label>
+        <input type="file" accept=".json" onchange="restoreJSON(event)">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- EMPLOYEE PROFILE MODAL -->
+<div id="empModal" class="modal">
+  <div class="modal-content" id="empModalBody"></div>
+</div>
+
+<!-- ADD/EDIT EMPLOYEE MODAL -->
+<div id="editEmpModal" class="modal">
+  <div class="modal-content" id="editEmpModalBody"></div>
+</div>
+
+<!-- PRINT DOCUMENT MODAL -->
+<div id="printModal" class="modal">
+  <div class="modal-content" id="printModalBody"></div>
+</div>
+
+<nav class="bottom-nav no-print">
+  <button class="nav-item active" id="nav-home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>الرئيسية</button>
+  <button class="nav-item" id="nav-employees" onclick="switchTab('employees')"><span class="nav-icon">👥</span>الموظفون</button>
+  <button class="nav-item" id="nav-add" onclick="switchTab('add')"><span class="nav-icon">➕</span>إدخال سريع</button>
+  <button class="nav-item" id="nav-more" onclick="switchTab('more')"><span class="nav-icon">⚙️</span>المناصب والتقاعد</button>
+</nav>
+
+<script>
+const LISTS = {
+  gender: ['ذكر', 'أنثى'],
+  status: ['في حالة نشاط', 'مرسم', 'متربص', 'في عطلة', 'في انتداب', 'في استيداع', 'متعاقد', 'موقوف', 'متقاعد'],
+  relation: ['دائم', 'محدد المدة', 'أخرى'],
+  dept: ['التقنية', 'الإدارة', 'الموارد البشرية', 'المالية', 'الحفظ العقاري', 'مسح الأراضي', 'الوسائل العامة'],
+  leaveType: ['سنوية', 'مرضية', 'استثنائية', 'أمومة/أبوة', 'بدون أجر', 'أخرى'],
+  absenceType: ['غياب مرخص', 'غياب غير مبرر', 'تأخر', 'مرض', 'أخرى'],
+  careerType: ['ترقية في الدرجة', 'ترقية في الرتبة', 'ترقية على أساس الشهادة', 'ترسيم', 'توظيف', 'تحويل', 'انتداب'],
+  assignmentType: ['تكليف بمهام ومسؤوليات', 'تكليف بمنصب أو وظيفة', 'تكليف مؤقت بمصلحة أخرى', 'تكليف بالإمضاء أو التسيير'],
+  trainingType: ['تحسين المستوى', 'رسكلة', 'تكوين متخصص', 'تكوين حضوري', 'تكوين عن بعد', 'ملتقى'],
+  sanctionType: ['تنبيه', 'إنذار كتابي', 'توبيخ', 'عقوبة من الدرجة الثالثة', 'عقوبة من الدرجة الرابعة']
+};
+
+const DEFAULT_DATA = {
+  employees: [
+    {
+      id: '1',
+      lastName: 'نوارة',
+      firstName: 'البشير',
+      nin: '',
+      ninIssueDate: '',
+      gender: 'ذكر',
+      birthDate: '1988-10-24',
+      birthPlace: 'الجلفة',
+      hireDate: '2026-11-22',
+      installDate: '2026-11-22',
+      tenureDate: '',
+      rank: 'مهندس مسح الأراضي (الأولى)',
+      category: '13',
+      grade: '1',
+      position: 'مهندس مسح الأراضي',
+      dept: 'التقنية',
+      status: 'في حالة نشاط',
+      relation: 'دائم',
+      familyStatus: '',
+      phone: '0655327931',
+      email: '',
+      address: 'حي شعوة 2 بناية 2136 رقم 36',
+      photo: '',
+      notes: ''
+    },
+    {
+      id: '2',
+      lastName: 'القيزي',
+      firstName: 'حمد',
+      nin: '',
+      ninIssueDate: '',
+      gender: 'ذكر',
+      birthDate: '1964-01-01',
+      birthPlace: 'عين معبد',
+      hireDate: '1998-01-22',
+      installDate: '1998-01-22',
+      tenureDate: '',
+      rank: 'مهندس رئيسي',
+      category: '14',
+      grade: '13',
+      position: 'مهندس رئيسي',
+      dept: 'التقنية',
+      status: 'في حالة نشاط',
+      relation: 'دائم',
+      familyStatus: '',
+      phone: '0632678890',
+      email: '',
+      address: 'الجلفة جديدة',
+      photo: '',
+      notes: ''
+    }
+  ],
+  positions: [
+    { code: 'P01', title: 'مهندس مسح الأراضي', rank: 'مهندس دولة', dept: 'التقنية', total: 5, occupied: 1 },
+    { code: 'P02', title: 'مهندس رئيسي', rank: 'مهندس رئيسي', dept: 'التقنية', total: 3, occupied: 1 }
+  ],
+  career: [
+    { empId: '1', type: 'ترقية في الرتبة', oldRank: 'مهندس', newRank: 'مهندس رئيسي', date: '', ref: '', notes: '' }
+  ],
+  assignments: [],
+  leaves: [],
+  absences: [],
+  training: [],
+  sanctions: []
+};
+
+let db = JSON.parse(localStorage.getItem('djelfa_hr_db_v3') || localStorage.getItem('djelfa_hr_db_v2')) || DEFAULT_DATA;
+let selectedDeptFilter = 'الكل';
+let currentAddForm = 'leave';
+let showSanctions = false;
+
+function saveDB() {
+  localStorage.setItem('djelfa_hr_db_v3', JSON.stringify(db));
+}
+
+function renderAvatarHtml(e, sizeClass = 'list') {
+  const initials = ((e.lastName || '').trim().charAt(0) + (e.firstName || '').trim().charAt(0)) || 'م';
+  if (e.photo) {
+    if (sizeClass === 'profile') {
+      return `<img src="${e.photo}" alt="${e.lastName} ${e.firstName}" class="profile-photo-box">`;
+    }
+    return `<img src="${e.photo}" alt="${e.lastName} ${e.firstName}" class="emp-avatar">`;
+  }
+  if (sizeClass === 'profile') {
+    return `<div class="profile-photo-empty">بدون صورة</div>`;
+  }
+  return `<div class="emp-avatar-placeholder">${initials}</div>`;
+}
+
+function handlePhotoFileChange(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const img = new Image();
+    img.onload = function() {
+      const maxDim = 420;
+      let w = img.width, h = img.height;
+      if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+      else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      const hiddenInput = document.getElementById('f_photo_data');
+      const previewEl = document.getElementById('f_photo_preview');
+      if (hiddenInput) hiddenInput.value = dataUrl;
+      if (previewEl) {
+        previewEl.outerHTML = `<img id="f_photo_preview" src="${dataUrl}" class="form-photo-preview" alt="معاينة الصورة">`;
+      }
+    };
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearFormPhoto() {
+  const hiddenInput = document.getElementById('f_photo_data');
+  const fileInput = document.getElementById('f_photo_file');
+  const previewEl = document.getElementById('f_photo_preview');
+  if (hiddenInput) hiddenInput.value = '';
+  if (fileInput) fileInput.value = '';
+  if (previewEl) {
+    previewEl.outerHTML = `<div id="f_photo_preview" class="form-photo-preview" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);">بدون صورة</div>`;
+  }
+}
+
+function calcYears(dateStr) {
+  if (!dateStr) return '-';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return '-';
+  const diff = Date.now() - d.getTime();
+  const years = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+  return years >= 0 ? years : 0;
+}
+
+function calcDays(start, end) {
+  if (!start || !end) return 0;
+  const s = new Date(start), e = new Date(end);
+  if (isNaN(s) || isNaN(e) || e < s) return 0;
+  return Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
+}
+
+function fmtDate(d) {
+  if (!d) return '-';
+  const parts = d.split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return d;
+}
+
+function getEmpName(id) {
+  const e = db.employees.find(x => String(x.id) === String(id));
+  return e ? `${e.lastName} ${e.firstName}` : `موظف #${id}`;
+}
+
+function switchTab(tab, subForm) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'home') renderHome();
+  if (tab === 'employees') renderEmployees();
+  if (tab === 'add') selectAddForm(subForm || currentAddForm);
+  if (tab === 'more') renderMore();
+}
+
+function renderHome() {
+  const activeCount = db.employees.filter(e => e.status === 'في حالة نشاط' || e.status === 'مرسم').length;
+  const leaveCount = db.employees.filter(e => e.status === 'في عطلة').length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-val">${db.employees.length}</div><div class="stat-lbl">إجمالي الموظفين</div></div>
+    <div class="stat-card green"><div class="stat-val">${activeCount}</div><div class="stat-lbl">في حالة نشاط</div></div>
+    <div class="stat-card amber"><div class="stat-val">${db.leaves.length} (${leaveCount} حالياً)</div><div class="stat-lbl">ملفات العطل</div></div>
+    <div class="stat-card teal"><div class="stat-val">${db.absences.length}</div><div class="stat-lbl">سجلات الغياب</div></div>
+    <div class="stat-card"><div class="stat-val">${db.career.length + db.assignments.length}</div><div class="stat-lbl">الترقيات والتكليفات</div></div>
+    <div class="stat-card teal"><div class="stat-val">${db.training.length}</div><div class="stat-lbl">دورات التكوين</div></div>
+  `;
+
+  const nearRetire = db.employees.filter(e => {
+    const age = calcYears(e.birthDate);
+    return typeof age === 'number' && age >= 58;
+  });
+  const alertDiv = document.getElementById('retirementAlerts');
+  if (!nearRetire.length) {
+    alertDiv.innerHTML = '<span style="color:var(--muted)">لا يوجد موظفون بلغوا 58 سنة حالياً.</span>';
+  } else {
+    alertDiv.innerHTML = nearRetire.map(e => `
+      <div style="padding:6px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between;" onclick="openProfile('${e.id}')">
+        <strong>${e.lastName} ${e.firstName}</strong>
+        <span class="badge leave">العمر: ${calcYears(e.birthDate)} سنة | الأقدمية: ${calcYears(e.hireDate)} سنة</span>
+      </div>
+    `).join('');
+  }
+}
+
+function handleGlobalSearch(q) {
+  const resDiv = document.getElementById('globalSearchResults');
+  q = q.trim().toLowerCase();
+  if (!q) { resDiv.innerHTML = ''; return; }
+  const matches = db.employees.filter(e =>
+    `${e.lastName} ${e.firstName}`.toLowerCase().includes(q) ||
+    String(e.id).includes(q) ||
+    (e.nin && e.nin.includes(q))
+  );
+  if (!matches.length) {
+    resDiv.innerHTML = '<div class="card" style="color:var(--muted); text-align:center;">لا توجد نتائج مطابقة</div>';
+    return;
+  }
+  resDiv.innerHTML = matches.map(e => `
+    <div class="card emp-item" onclick="openProfile('${e.id}')">
+      <div style="display:flex;align-items:center;gap:10px;">
+        ${renderAvatarHtml(e, 'list')}
+        <div>
+          <div class="emp-name">#${e.id} - ${e.lastName} ${e.firstName}</div>
+          <div class="emp-sub">${e.rank || '-'} • ${e.dept || '-'} ${e.nin ? '• ب.ت.و: ' + e.nin : ''}</div>
+        </div>
+      </div>
+      <span class="badge active">${e.status || 'نشط'}</span>
+    </div>
+  `).join('');
+}
+
+function renderEmployees() {
+  const depts = ['الكل', ...new Set(db.employees.map(e => e.dept).filter(Boolean))];
+  document.getElementById('deptChips').innerHTML = depts.map(d => `
+    <div class="chip ${selectedDeptFilter === d ? 'active' : ''}" onclick="selectedDeptFilter='${d}'; renderEmployees();">${d}</div>
+  `).join('');
+
+  const q = (document.getElementById('empFilterSearch').value || '').trim().toLowerCase();
+  const list = db.employees.filter(e => {
+    const matchDept = selectedDeptFilter === 'الكل' || e.dept === selectedDeptFilter;
+    const matchQ = !q || `${e.lastName} ${e.firstName}`.toLowerCase().includes(q) || String(e.id).includes(q) || (e.nin && e.nin.includes(q));
+    return matchDept && matchQ;
+  });
+
+  document.getElementById('employeesList').innerHTML = list.map(e => `
+    <div class="card emp-item" onclick="openProfile('${e.id}')">
+      <div style="display:flex;align-items:center;gap:10px;">
+        ${renderAvatarHtml(e, 'list')}
+        <div>
+          <div class="emp-name">#${e.id} | ${e.lastName} ${e.firstName}</div>
+          <div class="emp-sub">${e.rank || '-'} — ${e.dept || '-'}</div>
+          <div class="emp-sub">الأقدمية: ${calcYears(e.hireDate)} سنة ${e.nin ? '| ب.ت.و: ' + e.nin : ''}</div>
+        </div>
+      </div>
+      <span class="badge ${e.status === 'في عطلة' ? 'leave' : 'active'}">${e.status || '-'}</span>
+    </div>
+  `).join('') || '<div class="card" style="text-align:center;color:var(--muted)">لا يوجد موظفون</div>';
+}
+
+function openProfile(id, activeSubTab = 'info') {
+  const e = db.employees.find(x => String(x.id) === String(id));
+  if (!e) return;
+  const empLeaves = db.leaves.filter(x => String(x.empId) === String(id));
+  const empAbs = db.absences.filter(x => String(x.empId) === String(id));
+  const empCareer = db.career.filter(x => String(x.empId) === String(id));
+  const empAssign = db.assignments.filter(x => String(x.empId) === String(id));
+  const empTrain = db.training.filter(x => String(x.empId) === String(id));
+  const empSanc = db.sanctions.filter(x => String(x.empId) === String(id));
+
+  let tabHtml = '';
+  if (activeSubTab === 'info') {
+    tabHtml = `
+      <div class="info-grid">
+        <div class="info-cell"><span>الرقم المهني</span><strong>${e.id}</strong></div>
+        <div class="info-cell"><span>الوضعية الإدارية</span><strong>${e.status || '-'}</strong></div>
+        <div class="info-cell"><span>رقم بطاقة التعريف الوطنية</span><strong>${e.nin || '-'}</strong></div>
+        <div class="info-cell"><span>تاريخ صدور البطاقة</span><strong>${fmtDate(e.ninIssueDate)}</strong></div>
+        <div class="info-cell"><span>تاريخ ومكان الميلاد</span><strong>${fmtDate(e.birthDate)} (${e.birthPlace || '-'})</strong></div>
+        <div class="info-cell"><span>العمر التقديري</span><strong>${calcYears(e.birthDate)} سنة</strong></div>
+        <div class="info-cell"><span>تاريخ التوظيف</span><strong>${fmtDate(e.hireDate)}</strong></div>
+        <div class="info-cell"><span>الأقدمية</span><strong>${calcYears(e.hireDate)} سنة</strong></div>
+        <div class="info-cell"><span>الرتبة الحالية</span><strong>${e.rank || '-'}</strong></div>
+        <div class="info-cell"><span>الصنف / الدرجة</span><strong>${e.category || '-'} / ${e.grade || '-'}</strong></div>
+        <div class="info-cell"><span>المصلحة / المكتب</span><strong>${e.dept || '-'}</strong></div>
+        <div class="info-cell"><span>الهاتف</span><strong>${e.phone || '-'}</strong></div>
+        <div class="info-cell" style="grid-column: span 2;"><span>العنوان</span><strong>${e.address || '-'}</strong></div>
+      </div>
+    `;
+  } else if (activeSubTab === 'leaves') {
+    tabHtml = `
+      <h4 style="margin:6px 0;">العطل (${empLeaves.length})</h4>
+      ${empLeaves.map(l => `<div class="info-cell" style="margin-bottom:6px;"><strong>${l.type} (${l.days} يوم)</strong><span>من ${fmtDate(l.start)} إلى ${fmtDate(l.end)} | الرصيد المتبقي: ${l.remaining ?? '-'}</span></div>`).join('') || '<p style="color:var(--muted)">لا توجد عطل مسجلة</p>'}
+      <h4 style="margin:10px 0 6px 0;">الغيابات (${empAbs.length})</h4>
+      ${empAbs.map(a => `<div class="info-cell" style="margin-bottom:6px;"><strong>${a.type} (${a.days} يوم)</strong><span>من ${fmtDate(a.start)} إلى ${fmtDate(a.end)} | التبرير: ${a.justified || '-'}</span></div>`).join('') || '<p style="color:var(--muted)">لا توجد غيابات مسجلة</p>'}
+    `;
+  } else if (activeSubTab === 'career') {
+    tabHtml = `
+      <h4 style="margin:6px 0;">المسار المهني والترقيات (${empCareer.length})</h4>
+      ${empCareer.map(c => `<div class="info-cell" style="margin-bottom:6px;"><strong>${c.type}</strong><span>من: ${c.oldRank || '-'} إلى: ${c.newRank || '-'} | التاريخ: ${fmtDate(c.date)}</span></div>`).join('') || '<p style="color:var(--muted)">لا توجد سجلات</p>'}
+      <h4 style="margin:10px 0 6px 0;">التكليفات (${empAssign.length})</h4>
+      ${empAssign.map(a => `<div class="info-cell" style="margin-bottom:6px;"><strong>${a.type} - ${a.role || ''}</strong><span>من ${fmtDate(a.start)} إلى ${fmtDate(a.end)}</span></div>`).join('') || '<p style="color:var(--muted)">لا توجد تكليفات</p>'}
+      <h4 style="margin:10px 0 6px 0;">التكوين (${empTrain.length})</h4>
+      ${empTrain.map(t => `<div class="info-cell" style="margin-bottom:6px;"><strong>${t.title} (${t.type})</strong><span>${t.org || ''} | ${t.hours || 0} ساعة</span></div>`).join('') || '<p style="color:var(--muted)">لا توجد دورات</p>'}
+    `;
+  } else if (activeSubTab === 'sanctions') {
+    if (!showSanctions) {
+      tabHtml = `<div class="card" style="text-align:center;"><p style="color:var(--danger);font-weight:700;">⚠️ قسم سري ومقيد</p><button class="btn danger sm" onclick="showSanctions=true; openProfile('${id}','sanctions')">إظهار سجل العقوبات</button></div>`;
+    } else {
+      tabHtml = empSanc.map(s => `<div class="info-cell" style="margin-bottom:6px;border-right:3px solid var(--danger);"><strong>${s.type}</strong><span>${s.reason || ''} | التاريخ: ${fmtDate(s.date)} | المرجع: ${s.ref || '-'}</span></div>`).join('') || '<p style="color:var(--muted)">سجل نظيف - لا توجد عقوبات</p>';
+    }
+  }
+
+  document.getElementById('empModalBody').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        ${renderAvatarHtml(e, 'profile')}
+        <div>
+          <h3 style="margin:0; color:var(--primary);">${e.lastName} ${e.firstName}</h3>
+          <small style="color:var(--muted);">${e.rank || ''} - ${e.dept || ''}</small>
+        </div>
+      </div>
+      <button class="btn secondary sm" onclick="closeModal('empModal')">✕ إغلاق</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn ${activeSubTab==='info'?'active':''}" onclick="openProfile('${id}','info')">البطاقة الفردية</button>
+      <button class="tab-btn ${activeSubTab==='leaves'?'active':''}" onclick="openProfile('${id}','leaves')">العطل والغيابات</button>
+      <button class="tab-btn ${activeSubTab==='career'?'active':''}" onclick="openProfile('${id}','career')">المسار والتكوين</button>
+      <button class="tab-btn ${activeSubTab==='sanctions'?'active':''}" onclick="showSanctions=false; openProfile('${id}','sanctions')">العقوبات 🔒</button>
+    </div>
+
+    ${tabHtml}
+
+    <div class="row-2" style="margin-top:14px;">
+      <button class="btn sm" onclick="closeModal('empModal'); openAddEmployee('${e.id}')">✏️ تعديل البيانات</button>
+      <button class="btn sm teal" onclick="openPrintDoc('${e.id}', 'fiche')">🖨️ طباعة البطاقة</button>
+      <button class="btn sm secondary" onclick="openPrintDoc('${e.id}', 'work_cert')">📄 شهادة عمل</button>
+      <button class="btn sm danger" onclick="deleteEmployee('${e.id}')">🗑️ حذف</button>
+    </div>
+  `;
+  document.getElementById('empModal').classList.add('open');
+}
+
+function openAddEmployee(editId = null) {
+  const e = editId ? db.employees.find(x => String(x.id) === String(editId)) : {};
+  const nextId = editId || (Math.max(0, ...db.employees.map(x => parseInt(x.id) || 0)) + 1);
+  document.getElementById('editEmpModalBody').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; color:var(--primary);">${editId ? 'تعديل بيانات الموظف' : 'إضافة موظف جديد'}</h3>
+      <button class="btn secondary sm" onclick="closeModal('editEmpModal')">✕</button>
+    </div>
+    <form onsubmit="saveEmployee(event, '${editId || ''}')">
+      <div style="display:flex; align-items:center; gap:12px; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:10px;">
+        ${e.photo ? `<img id="f_photo_preview" src="${e.photo}" class="form-photo-preview" alt="صورة الموظف">` : `<div id="f_photo_preview" class="form-photo-preview" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);">بدون صورة</div>`}
+        <div style="flex:1;">
+          <label style="margin-bottom:4px;">صورة الموظف (من الكاميرا أو المعرض)</label>
+          <input type="file" id="f_photo_file" accept="image/*" capture="user" onchange="handlePhotoFileChange(event)" style="padding:6px; font-size:12px;">
+          <input type="hidden" id="f_photo_data" value="${e.photo || ''}">
+          ${e.photo ? `<button type="button" class="btn secondary sm" style="margin-top:6px;" onclick="clearFormPhoto()">إزالة الصورة</button>` : ''}
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>الرقم المهني *</label><input id="f_id" value="${e.id || nextId}" required ${editId?'readonly':''}></div>
+        <div class="form-group"><label>الجنس</label><select id="f_gender">${LISTS.gender.map(g=>`<option ${e.gender===g?'selected':''}>${g}</option>`).join('')}</select></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>اللقب *</label><input id="f_last" value="${e.lastName || ''}" required></div>
+        <div class="form-group"><label>الاسم *</label><input id="f_first" value="${e.firstName || ''}" required></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>رقم بطاقة التعريف الوطنية</label><input type="text" inputmode="numeric" id="f_nin" value="${e.nin || ''}" placeholder="18 رقماً"></div>
+        <div class="form-group"><label>تاريخ صدور البطاقة</label><input type="date" id="f_ninDate" value="${e.ninIssueDate || ''}"></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>تاريخ الميلاد</label><input type="date" id="f_birth" value="${e.birthDate || ''}"></div>
+        <div class="form-group"><label>مكان الميلاد</label><input id="f_bplace" value="${e.birthPlace || ''}"></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>تاريخ التوظيف</label><input type="date" id="f_hire" value="${e.hireDate || ''}"></div>
+        <div class="form-group"><label>الوضعية الإدارية</label><select id="f_status">${LISTS.status.map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>الرتبة</label><input id="f_rank" value="${e.rank || ''}"></div>
+        <div class="form-group"><label>المصلحة</label><select id="f_dept">${LISTS.dept.map(d=>`<option ${e.dept===d?'selected':''}>${d}</option>`).join('')}</select></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>الصنف</label><input id="f_cat" value="${e.category || ''}"></div>
+        <div class="form-group"><label>الدرجة</label><input id="f_grade" value="${e.grade || ''}"></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>الهاتف</label><input type="tel" id="f_phone" value="${e.phone || ''}"></div>
+        <div class="form-group"><label>العنوان</label><input id="f_addr" value="${e.address || ''}"></div>
+      </div>
+      <button type="submit" class="btn">💾 حفظ البيانات</button>
+    </form>
+  `;
+  document.getElementById('editEmpModal').classList.add('open');
+}
+
+function saveEmployee(ev, editId) {
+  ev.preventDefault();
+  const obj = {
+    id: document.getElementById('f_id').value.trim(),
+    gender: document.getElementById('f_gender').value,
+    lastName: document.getElementById('f_last').value.trim(),
+    firstName: document.getElementById('f_first').value.trim(),
+    nin: document.getElementById('f_nin').value.trim(),
+    ninIssueDate: document.getElementById('f_ninDate').value,
+    birthDate: document.getElementById('f_birth').value,
+    birthPlace: document.getElementById('f_bplace').value.trim(),
+    hireDate: document.getElementById('f_hire').value,
+    status: document.getElementById('f_status').value,
+    rank: document.getElementById('f_rank').value.trim(),
+    dept: document.getElementById('f_dept').value,
+    category: document.getElementById('f_cat').value.trim(),
+    grade: document.getElementById('f_grade').value.trim(),
+    phone: document.getElementById('f_phone').value.trim(),
+    address: document.getElementById('f_addr').value.trim(),
+    photo: (document.getElementById('f_photo_data') && document.getElementById('f_photo_data').value) || ''
+  };
+  if (editId) {
+    const idx = db.employees.findIndex(x => String(x.id) === String(editId));
+    if (idx > -1) db.employees[idx] = { ...db.employees[idx], ...obj };
+  } else {
+    if (db.employees.some(x => String(x.id) === obj.id)) {
+      alert('الرقم المهني مستعمل مسبقاً!');
+      return;
+    }
+    db.employees.push(obj);
+  }
+  saveDB();
+  closeModal('editEmpModal');
+  renderHome();
+  renderEmployees();
+}
+
+function deleteEmployee(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا الموظف؟')) return;
+  db.employees = db.employees.filter(x => String(x.id) !== String(id));
+  saveDB();
+  closeModal('empModal');
+  renderHome();
+  renderEmployees();
+}
+
+function selectAddForm(type) {
+  currentAddForm = type;
+  document.querySelectorAll('#page-add .chip').forEach(c => c.classList.remove('active'));
+  const chip = document.getElementById('formChip-' + type);
+  if (chip) chip.classList.add('active');
+
+  const empOptions = db.employees.map(e => `<option value="${e.id}">#${e.id} - ${e.lastName} ${e.firstName}</option>`).join('');
+  const box = document.getElementById('dynamicFormContainer');
+
+  if (type === 'leave') {
+    box.innerHTML = `
+      <div class="card-title"><span>🏖️ تسجيل عطلة</span></div>
+      <form onsubmit="submitQuickForm(event, 'leave')">
+        <div class="form-group"><label>الموظف</label><select id="q_emp">${empOptions}</select></div>
+        <div class="row-2">
+          <div class="form-group"><label>نوع العطلة</label><select id="q_type">${LISTS.leaveType.map(x=>`<option>${x}</option>`).join('')}</select></div>
+          <div class="form-group"><label>الرصيد الأولي (يوم)</label><input type="number" id="q_init" value="30" oninput="previewLeaveDays()"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>تاريخ البداية</label><input type="date" id="q_start" required onchange="previewLeaveDays()"></div>
+          <div class="form-group"><label>تاريخ النهاية</label><input type="date" id="q_end" required onchange="previewLeaveDays()"></div>
+        </div>
+        <div id="leaveCalcPreview" style="font-size:13px; color:var(--primary); font-weight:700; margin-bottom:8px;"></div>
+        <button class="btn">حفظ العطلة</button>
+      </form>
+    `;
+  } else if (type === 'absence') {
+    box.innerHTML = `
+      <div class="card-title"><span>📋 تسجيل غياب</span></div>
+      <form onsubmit="submitQuickForm(event, 'absence')">
+        <div class="form-group"><label>الموظف</label><select id="q_emp">${empOptions}</select></div>
+        <div class="row-2">
+          <div class="form-group"><label>نوع الغياب</label><select id="q_type">${LISTS.absenceType.map(x=>`<option>${x}</option>`).join('')}</select></div>
+          <div class="form-group"><label>استلام التبرير</label><select id="q_just"><option>نعم</option><option>لا</option></select></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>تاريخ البداية</label><input type="date" id="q_start" required></div>
+          <div class="form-group"><label>تاريخ النهاية</label><input type="date" id="q_end" required></div>
+        </div>
+        <div class="form-group"><label>مرجع التبرير / ملاحظات</label><input id="q_ref"></div>
+        <button class="btn teal">حفظ الغياب</button>
+      </form>
+    `;
+  } else if (type === 'career') {
+    box.innerHTML = `
+      <div class="card-title"><span>📈 تسجيل ترقية / حدث مهني</span></div>
+      <form onsubmit="submitQuickForm(event, 'career')">
+        <div class="form-group"><label>الموظف</label><select id="q_emp">${empOptions}</select></div>
+        <div class="form-group"><label>نوع الحدث</label><select id="q_type">${LISTS.careerType.map(x=>`<option>${x}</option>`).join('')}</select></div>
+        <div class="row-2">
+          <div class="form-group"><label>الرتبة/الدرجة السابقة</label><input id="q_old"></div>
+          <div class="form-group"><label>الرتبة/الدرجة الجديدة</label><input id="q_new" required></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>تاريخ السريان</label><input type="date" id="q_date"></div>
+          <div class="form-group"><label>رقم القرار</label><input id="q_ref"></div>
+        </div>
+        <button class="btn">حفظ في المسار المهني</button>
+      </form>
+    `;
+  } else if (type === 'assignment') {
+    box.innerHTML = `
+      <div class="card-title"><span>📌 تسجيل تكليف</span></div>
+      <form onsubmit="submitQuickForm(event, 'assignment')">
+        <div class="form-group"><label>الموظف</label><select id="q_emp">${empOptions}</select></div>
+        <div class="form-group"><label>نوع التكليف</label><select id="q_type">${LISTS.assignmentType.map(x=>`<option>${x}</option>`).join('')}</select></div>
+        <div class="form-group"><label>المهام / المنصب المكلف به</label><input id="q_role" required></div>
+        <div class="row-2">
+          <div class="form-group"><label>تاريخ البداية</label><input type="date" id="q_start"></div>
+          <div class="form-group"><label>تاريخ النهاية</label><input type="date" id="q_end"></div>
+        </div>
+        <button class="btn">حفظ التكليف</button>
+      </form>
+    `;
+  } else if (type === 'training') {
+    box.innerHTML = `
+      <div class="card-title"><span>🎓 تسجيل دورة تكوينية</span></div>
+      <form onsubmit="submitQuickForm(event, 'training')">
+        <div class="form-group"><label>الموظف</label><select id="q_emp">${empOptions}</select></div>
+        <div class="form-group"><label>عنوان التكوين</label><input id="q_title" required></div>
+        <div class="row-2">
+          <div class="form-group"><label>نوع التكوين</label><select id="q_type">${LISTS.trainingType.map(x=>`<option>${x}</option>`).join('')}</select></div>
+          <div class="form-group"><label>المدة (ساعة)</label><input type="number" id="q_hours" value="30"></div>
+        </div>
+        <div class="form-group"><label>الهيئة المنظمة</label><input id="q_org"></div>
+        <button class="btn teal">حفظ التكوين</button>
+      </form>
+    `;
+  } else if (type === 'sanction') {
+    box.innerHTML = `
+      <div class="card-title"><span style="color:var(--danger);">🔒 تسجيل عقوبة تأديبية</span></div>
+      <form onsubmit="submitQuickForm(event, 'sanction')">
+        <div class="form-group"><label>الموظف</label><select id="q_emp">${empOptions}</select></div>
+        <div class="form-group"><label>نوع العقوبة</label><select id="q_type">${LISTS.sanctionType.map(x=>`<option>${x}</option>`).join('')}</select></div>
+        <div class="form-group"><label>السبب / الموضوع</label><input id="q_reason" required></div>
+        <div class="row-2">
+          <div class="form-group"><label>تاريخ القرار</label><input type="date" id="q_date"></div>
+          <div class="form-group"><label>رقم القرار</label><input id="q_ref"></div>
+        </div>
+        <button class="btn danger">حفظ السجل السري</button>
+      </form>
+    `;
+  }
+}
+
+function previewLeaveDays() {
+  const s = document.getElementById('q_start').value;
+  const e = document.getElementById('q_end').value;
+  const init = parseInt(document.getElementById('q_init').value) || 0;
+  const days = calcDays(s, e);
+  if (days > 0) {
+    document.getElementById('leaveCalcPreview').innerText = `المدة المحسوبة: ${days} يوم | الرصيد المتبقي الإرشادي: ${init - days} يوم`;
+  }
+}
+
+function submitQuickForm(ev, type) {
+  ev.preventDefault();
+  const empId = document.getElementById('q_emp').value;
+  if (type === 'leave') {
+    const start = document.getElementById('q_start').value;
+    const end = document.getElementById('q_end').value;
+    const init = parseInt(document.getElementById('q_init').value) || 0;
+    const days = calcDays(start, end);
+    db.leaves.push({ empId, type: document.getElementById('q_type').value, init, start, end, days, remaining: init - days });
+  } else if (type === 'absence') {
+    const start = document.getElementById('q_start').value;
+    const end = document.getElementById('q_end').value;
+    db.absences.push({ empId, type: document.getElementById('q_type').value, start, end, days: calcDays(start, end), justified: document.getElementById('q_just').value, ref: document.getElementById('q_ref').value });
+  } else if (type === 'career') {
+    const newRank = document.getElementById('q_new').value;
+    db.career.push({ empId, type: document.getElementById('q_type').value, oldRank: document.getElementById('q_old').value, newRank, date: document.getElementById('q_date').value, ref: document.getElementById('q_ref').value });
+    const emp = db.employees.find(x => String(x.id) === String(empId));
+    if (emp && newRank) emp.rank = newRank;
+  } else if (type === 'assignment') {
+    db.assignments.push({ empId, type: document.getElementById('q_type').value, role: document.getElementById('q_role').value, start: document.getElementById('q_start').value, end: document.getElementById('q_end').value });
+  } else if (type === 'training') {
+    db.training.push({ empId, title: document.getElementById('q_title').value, type: document.getElementById('q_type').value, hours: document.getElementById('q_hours').value, org: document.getElementById('q_org').value });
+  } else if (type === 'sanction') {
+    db.sanctions.push({ empId, type: document.getElementById('q_type').value, reason: document.getElementById('q_reason').value, date: document.getElementById('q_date').value, ref: document.getElementById('q_ref').value });
+  }
+  saveDB();
+  alert('✅ تم التسجيل بنجاح!');
+  switchTab('home');
+}
+
+function renderMore() {
+  document.getElementById('positionsTable').innerHTML = `
+    <table>
+      <tr><th>المنصب</th><th>المصلحة</th><th>المخصص</th><th>المشغول</th><th>الشاغر</th></tr>
+      ${db.positions.map(p => `<tr><td>${p.title}</td><td>${p.dept}</td><td>${p.total}</td><td>${p.occupied}</td><td><strong>${p.total - p.occupied}</strong></td></tr>`).join('')}
+    </table>
+  `;
+
+  document.getElementById('retirementTable').innerHTML = `
+    <table>
+      <tr><th>الموظف</th><th>العمر</th><th>الأقدمية</th><th>التقدير</th></tr>
+      ${db.employees.map(e => {
+        const age = calcYears(e.birthDate);
+        const sen = calcYears(e.hireDate);
+        const rem = typeof age === 'number' ? Math.max(0, 60 - age) : '-';
+        return `<tr><td>${e.lastName} ${e.firstName}</td><td>${age}</td><td>${sen}</td><td>${rem === 0 ? 'مؤهل (60+)' : 'متبقي ~' + rem + ' سنة'}</td></tr>`;
+      }).join('')}
+    </table>
+  `;
+}
+
+function addPositionPrompt() {
+  const title = prompt('تسمية المنصب:');
+  if (!title) return;
+  const dept = prompt('المصلحة:', 'التقنية') || 'التقنية';
+  const total = parseInt(prompt('عدد المناصب المخصصة:', '1')) || 1;
+  const occupied = parseInt(prompt('عدد المناصب المشغولة:', '0')) || 0;
+  db.positions.push({ code: 'P' + (db.positions.length + 1), title, dept, total, occupied });
+  saveDB();
+  renderMore();
+}
+
+function openPrintDoc(empId, docType) {
+  const e = db.employees.find(x => String(x.id) === String(empId));
+  if (!e) return;
+  const today = new Date().toLocaleDateString('ar-DZ');
+  let content = '';
+  if (docType === 'fiche') {
+    content = `
+      <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:14px;">
+        <strong>الجمهورية الجزائرية الديمقراطية الشعبية</strong><br>
+        مديرية مسح الأراضي والحفظ العقاري بالجلفة<br>
+        <h2 style="margin:8px 0 0 0;">البطاقة الفردية للموظف</h2>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+        ${e.photo ? `<img src="${e.photo}" alt="صورة الموظف" style="width:85px;height:100px;object-fit:cover;border:1px solid #000;border-radius:4px;">` : `<div style="width:85px;height:100px;border:1px dashed #666;display:flex;align-items:center;justify-content:center;font-size:11px;color:#555;">الصورة الشخصية</div>`}
+      </div>
+      <table>
+        <tr><th>الرقم المهني</th><td>${e.id}</td><th>الوضعية الإدارية</th><td>${e.status || '-'}</td></tr>
+        <tr><th>اللقب والاسم</th><td colspan="3"><strong>${e.lastName} ${e.firstName}</strong></td></tr>
+        <tr><th>رقم بطاقة التعريف الوطنية</th><td>${e.nin || '-'}</td><th>تاريخ صدور البطاقة</th><td>${fmtDate(e.ninIssueDate)}</td></tr>
+        <tr><th>تاريخ ومكان الميلاد</th><td>${fmtDate(e.birthDate)} بـ ${e.birthPlace || '-'}</td><th>الجنس</th><td>${e.gender || '-'}</td></tr>
+        <tr><th>تاريخ التوظيف</th><td>${fmtDate(e.hireDate)}</td><th>الأقدمية</th><td>${calcYears(e.hireDate)} سنة</td></tr>
+        <tr><th>الرتبة الحالية</th><td>${e.rank || '-'}</td><th>المصلحة</th><td>${e.dept || '-'}</td></tr>
+        <tr><th>الصنف / الدرجة</th><td>${e.category || '-'} / ${e.grade || '-'}</td><th>الهاتف</th><td>${e.phone || '-'}</td></tr>
+        <tr><th>العنوان</th><td colspan="3">${e.address || '-'}</td></tr>
+      </table>
+    `;
+  } else {
+    content = `
+      <div style="text-align:center; margin-bottom:20px;">
+        <strong>الجمهورية الجزائرية الديمقراطية الشعبية</strong><br>
+        مديرية مسح الأراضي والحفظ العقاري بالجلفة<br>
+        <h2 style="margin:18px 0; text-decoration:underline;">شـهـادة عـمـل (مشروع)</h2>
+      </div>
+      <p style="line-height:2; font-size:15px;">
+        يشهد مدير مسح الأراضي والحفظ العقاري لولاية الجلفة أن السيد(ة): <strong>${e.lastName} ${e.firstName}</strong>،<br>
+        المولود(ة) بتاريخ: <strong>${fmtDate(e.birthDate)}</strong> بـ: <strong>${e.birthPlace || '............'}</strong>،<br>
+        الحامل(ة) لبطاقة التعريف الوطنية رقم: <strong>${e.nin || '....................'}</strong> الصادرة بتاريخ: <strong>${fmtDate(e.ninIssueDate)}</strong>،<br>
+        يشغل(تشغل) رتبة: <strong>${e.rank || '....................'}</strong> بمصلحة: <strong>${e.dept || '............'}</strong>،<br>
+        بمؤسستنا منذ تاريخ: <strong>${fmtDate(e.hireDate)}</strong> إلى يومنا هذا.<br><br>
+        سُلّمت هذه الشهادة للمعني(ة) بالأمر بناءً على طلبه(ها) للإدلاء بها في حدود ما يسمح به القانون.
+      </p>
+      <div style="margin-top:30px; text-align:left;">
+        حرر بالجلفة في: ${today}<br><br>
+        <strong>الإمضاء والختم</strong>
+      </div>
+    `;
+  }
+
+  document.getElementById('printModalBody').innerHTML = `
+    <div class="no-print" style="display:flex; justify-content:space-between; margin-bottom:12px;">
+      <button class="btn sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+      <button class="btn secondary sm" onclick="closeModal('printModal')">✕ إغلاق</button>
+    </div>
+    ${content}
+  `;
+  document.getElementById('printModal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function exportCSV() {
+  const headers = ['الرقم المهني','اللقب','الاسم','رقم بطاقة التعريف الوطنية','تاريخ صدور البطاقة','الجنس','تاريخ الميلاد','مكان الميلاد','تاريخ التوظيف','الرتبة','الصنف','الدرجة','المصلحة','الوضعية','الهاتف','العنوان'];
+  const rows = db.employees.map(e => [
+    e.id, e.lastName, e.firstName, e.nin || '', e.ninIssueDate || '', e.gender, e.birthDate, e.birthPlace, e.hireDate, e.rank, e.category, e.grade, e.dept, e.status, e.phone, e.address
+  ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+  const csv = '﻿' + [headers.join(','), ...rows].join('
+');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'قاعدة_الموظفين_مديرية_الجلفة.csv';
+  a.click();
+}
+
+function backupJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'نسخة_احتياطية_الموارد_البشرية.json';
+  a.click();
+}
+
+function restoreJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.employees) {
+        db = parsed;
+        saveDB();
+        renderHome();
+        alert('✅ تمت استعادة البيانات بنجاح!');
+      }
+    } catch (err) {
+      alert('ملف غير صالح');
+    }
+  };
+  reader.readAsText(file);
+}
+
+renderHome();
+</script>
+</body>
+</html>
